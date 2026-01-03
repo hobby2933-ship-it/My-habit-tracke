@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dark Habit Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background-color: #0f172a; color: white; font-family: sans-serif; }
+        .card { background-color: #1e293b; border: 1px solid #334155; border-radius: 1rem; padding: 1.5rem; }
+        .green-glow { color: #4ade80; text-shadow: 0 0 10px rgba(74, 222, 128, 0.3); }
+    </style>
+</head>
+<body class="p-4 md:p-10">
+    <div class="max-w-2xl mx-auto">
+        <div class="flex justify-between items-end mb-8">
+            <div>
+                <h1 class="text-4xl font-black tracking-tighter">HABIT <span class="text-green-500">TRACKER</span></h1>
+                <p class="text-slate-400 text-sm">PERMANENT LOG SYSTEM</p>
+            </div>
+            <div class="text-right">
+                <div class="text-xs uppercase text-slate-500 font-bold">Discipline Score</div>
+                <div id="score" class="text-5xl font-black green-glow">0%</div>
+            </div>
+        </div>
+
+        <div class="card mb-6">
+            <h2 class="text-xl font-bold mb-4 flex items-center gap-2">
+                <span class="w-1 h-6 bg-green-500 rounded"></span> Daily Habits
+            </h2>
+            <div id="habitList" class="space-y-3 mb-4"></div>
+            <div class="flex gap-2">
+                <input id="habitInput" type="text" placeholder="Add a new habit..." class="flex-grow bg-slate-900 border border-slate-700 rounded-lg px-4 py-2 focus:outline-none focus:border-green-500">
+                <button onclick="addItem('habit')" class="bg-green-600 hover:bg-green-500 px-4 py-2 rounded-lg font-bold">+</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 class="text-xl font-bold mb-4 flex items-center gap-2">
+                <span class="w-1 h-6 bg-blue-500 rounded"></span> Permanent Task Log
+            </h2>
+            <div id="taskList" class="space-y-3 mb-4"></div>
+            <div class="flex gap-2">
+                <input id="taskInput" type="text" placeholder="Add a permanent task..." class="flex-grow bg-slate-900 border border-slate-700 rounded-lg px-4 py-2 focus:outline-none focus:border-blue-500">
+                <button onclick="addItem('task')" class="bg-blue-600 hover:bg-blue-500 px-4 py-2 rounded-lg font-bold">+</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let habits = JSON.parse(localStorage.getItem('habits')) || [];
+        let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+
+        function render() {
+            const hList = document.getElementById('habitList');
+            const tList = document.getElementById('taskList');
+            hList.innerHTML = ''; tList.innerHTML = '';
+
+            habits.forEach((h, i) => {
+                hList.innerHTML += `
+                    <div class="flex justify-between items-center bg-slate-900/50 p-3 rounded-lg">
+                        <span class="${h.done ? 'text-slate-500 line-through' : ''}">${h.name}</span>
+                        <input type="checkbox" ${h.done ? 'checked' : ''} onchange="toggle('habit', ${i})" class="w-5 h-5 accent-green-500">
+                    </div>`;
+            });
+
+            tasks.forEach((t, i) => {
+                tList.innerHTML += `
+                    <div class="flex justify-between items-center bg-slate-900/50 p-3 rounded-lg border-l-2 border-blue-500">
+                        <span class="${t.done ? 'opacity-50' : ''}">${t.name}</span>
+                        <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggle('task', ${i})" class="w-5 h-5 accent-blue-500">
+                    </div>`;
+            });
+
+            const score = habits.length ? Math.round((habits.filter(h => h.done).length / habits.length) * 100) : 0;
+            document.getElementById('score').innerText = score + '%';
+            localStorage.setItem('habits', JSON.stringify(habits));
+            localStorage.setItem('tasks', JSON.stringify(tasks));
+        }
+
+        function addItem(type) {
+            const input = document.getElementById(type + 'Input');
+            if (!input.value) return;
+            if (type === 'habit') habits.push({name: input.value, done: false});
+            else tasks.push({name: input.value, done: false});
+            input.value = ''; render();
+        }
+
+        function toggle(type, i) {
+            if (type === 'habit') habits[i].done = !habits[i].done;
+            else tasks[i].done = !tasks[i].done;
+            render();
+        }
+        render();
+    </script>
+</body>
+</html>
